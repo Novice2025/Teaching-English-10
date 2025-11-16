@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WordDuality: Noun vs. Verb Flip Explorer | Dark Mode</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Essential Dark Mode Base */
+        body {
+            background-color: #111827; /* gray-900 */
+            color: #E5E7EB; /* gray-200 */
+        }
+        
+        /* Custom Styles for 3D Flipping Card - Height kept at 280px as requested */
+        .flip-card {
+            background-color: transparent;
+            perspective: 1000px; /* 3D effect depth */
+            height: 280px; 
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border-radius: 0.75rem; /* rounded-xl */
+        }
+
+        .flip-card.is-flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden; /* Safari */
+            backface-visibility: hidden;
+            border-radius: 0.75rem;
+            padding: 1.5rem; /* p-6 */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .flip-card-front {
+            background-color: #1F2937; /* gray-800 */
+        }
+
+        .flip-card-back {
+            background-color: #374151; /* gray-700 */
+            transform: rotateY(180deg);
+        }
+
+        /* Utility classes for button styles */
+        .quiz-option-btn {
+            @apply px-6 py-3 rounded-xl font-bold transition duration-300 shadow-lg text-white;
+        }
+
+        .quiz-option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-noun {
+            @apply bg-indigo-600 hover:bg-indigo-500;
+        }
+
+        .btn-verb {
+            @apply bg-teal-600 hover:bg-teal-500;
+        }
+
+        .btn-show-answer {
+             @apply bg-amber-600 hover:bg-amber-500;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div id="app" class="max-w-7xl mx-auto p-4 md:p-8">
+
+        <!-- Header and Introduction -->
+        <header class="mb-12 border-b border-gray-700 pb-6">
+            <h1 class="text-5xl font-extrabold text-indigo-400 mb-2 flex items-center">
+                ✨ WordDuality Explorer 🔄
+            </h1>
+            <p class="text-xl text-gray-300 max-w-4xl mt-4">
+                Explore a lista de palavras em inglês que funcionam como **Substantivo** (coisa/conceito) e **Verbo** (ação). Clique em "Virar" para alternar entre os usos e aprenda com nosso quiz interativo!
+            </p>
+        </header>
+
+        <!-- Search/Filter Bar -->
+        <section class="mb-12">
+            <h2 class="text-3xl font-bold text-gray-100 mb-4">🔍 Busca Rápida</h2>
+            <input type="text" id="search-bar" 
+                   class="w-full max-w-lg p-4 text-lg border border-gray-700 bg-gray-800 text-gray-100 rounded-xl shadow-inner focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                   placeholder="Procure por uma palavra (ex: 'Fire', 'Love')...">
+        </section>
+
+        <!-- Main Content Grid - Flipping Cards -->
+        <section class="mb-16">
+            <h2 class="text-3xl font-bold text-gray-100 mb-6">📚 Cartões Interativos</h2>
+            <div id="card-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Word cards will be dynamically injected here by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Brazilian Portuguese Insights Section (Unchanged) -->
+        <section class="mb-16 bg-gray-800 p-8 rounded-xl border border-indigo-700 shadow-2xl">
+            <h2 class="text-3xl font-bold text-indigo-400 mb-4">🇧🇷 Insights em Português (Brasil)</h2>
+            <p class="text-gray-300 mb-6">
+                Para complementar o aprendizado, aqui estão algumas palavras e expressões brasileiras relacionadas aos conceitos de dualidade ou comumente usadas no dia a dia:
+            </p>
+            <dl class="space-y-4">
+                <div>
+                    <dt class="text-xl font-semibold text-gray-100">🔥 FIRE (Fogo) / Confiança Total</dt>
+                    <dd class="ml-2 mt-1 text-gray-400">
+                        <span class="font-bold text-indigo-300">Expressão:</span> "Pôr a mão no fogo por alguém."
+                        <br><span class="text-sm italic">Significado:</span> Ter total e absoluta confiança em uma pessoa, a ponto de arriscar-se por ela.
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-xl font-semibold text-gray-100">❤️ LOVE (Amor) / Amor Instantâneo</dt>
+                    <dd class="ml-2 mt-1 text-gray-400">
+                        <span class="font-bold text-indigo-300">Expressão:</span> "Amor à primeira vista."
+                        <br><span class="text-sm italic">Significado:</span> Sentimento de amor imediato ao ver alguém pela primeira vez.
+                    </dd>
+                </div>
+                <div>
+                    <dt class="text-xl font-semibold text-gray-100">💃 DANCE (Dançar) / Festejar</dt>
+                    <dd class="ml-2 mt-1 text-gray-400">
+                        <span class="font-bold text-indigo-300">Expressão:</span> "Cair na gandaia."
+                        <br><span class="text-sm italic">Significado:</span> Entrar em uma festa ou diversão intensa, geralmente associada a dançar e celebrar.
+                    </dd>
+                </div>
+            </dl>
+        </section>
+
+
+        <!-- Fill-in-the-Blank Interactive Quiz (UPDATED with Show Answer Button) -->
+        <section class="mb-16 bg-gray-800 p-8 rounded-xl border border-teal-700 shadow-2xl">
+            <h2 class="text-3xl font-bold text-teal-400 mb-4">🧠 Quiz: Preencha a Lacuna & Defina</h2>
+            <p class="text-gray-300 mb-6">
+                Digite a palavra que falta na frase e, em seguida, decida se ela é usada como um **Substantivo** (Thing) ou um **Verbo** (Action). A resposta correta será revelada após sua tentativa, ou use o botão para ver a solução.
+            </p>
+
+            <div class="space-y-6">
+                <div id="quiz-question-container" class="min-h-[120px] bg-gray-900 p-6 rounded-lg border border-gray-700 flex flex-col items-center justify-center space-y-4">
+                    <p class="text-xl text-gray-100 italic text-center" id="quiz-sentence">Aperte "Próxima Pergunta" para começar o quiz!</p>
+                    <div class="flex flex-col sm:flex-row items-center gap-4 w-full justify-center">
+                        <label for="word-input" class="text-gray-400 font-semibold text-lg">Palavra Faltando:</label>
+                        <input type="text" id="word-input" placeholder="Digite a palavra aqui..." 
+                               class="p-3 text-2xl text-center border-b-2 border-indigo-500 bg-gray-800 text-teal-400 font-bold rounded-lg focus:outline-none focus:border-teal-400 disabled:opacity-50 w-full sm:w-1/3" disabled>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button id="btn-noun" class="quiz-option-btn btn-noun" onclick="checkAnswer('NOUN')" disabled>
+                        Substantivo (Thing) 📦
+                    </button>
+                    <button id="btn-verb" class="quiz-option-btn btn-verb" onclick="checkAnswer('VERB')" disabled>
+                        Verbo (Action) 🏃‍♂️
+                    </button>
+                </div>
+
+                <div id="quiz-feedback" class="text-center text-xl font-bold min-h-[120px]">
+                    <!-- Feedback text will appear here -->
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button id="btn-show-answer" class="quiz-option-btn btn-show-answer" onclick="showAnswer()" disabled>
+                        Ver Resposta Secreta 💡
+                    </button>
+                    <button id="next-btn" class="bg-indigo-600 hover:bg-indigo-500 text-white px-8 py-3 rounded-xl font-bold transition duration-300 transform hover:scale-105" onclick="nextQuestion()">
+                        Próxima Pergunta ➡️
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        const wordData = [
+            { word: "Crash", noun_ex: "I had a car crash.", verb_ex: "Tom will try not to crash into the pole.", correct_use: "NOUN", quiz_sentence: "The stock market suffered a major [WORD] this week." },
+            { word: "Pet", noun_ex: "I have a golden lab for a pet.", verb_ex: "Sara and Jenna like to pet dogs.", correct_use: "VERB", quiz_sentence: "Please [WORD] the dog gently behind its ears." },
+            { word: "Dance", noun_ex: "The middle school will have a dance.", verb_ex: "I will dance the jitterbug.", correct_use: "NOUN", quiz_sentence: "We went to the high school [WORD] last Saturday night." },
+            { word: "Cut", noun_ex: "Bill has a cut on his finger.", verb_ex: "Tam will cut out the pictures.", correct_use: "VERB", quiz_sentence: "Be careful not to [WORD] yourself on the sharp edge." },
+            { word: "Paw", noun_ex: "My dog's paw is big.", verb_ex: "The horse will paw at the snow to find grass.", correct_use: "NOUN", quiz_sentence: "The cat gently placed its [WORD] on the mouse." },
+            { word: "Dread", noun_ex: "My dread of birds causes me problems.", verb_ex: "Marla dreads taking tests.", correct_use: "VERB", quiz_sentence: "I [WORD] the moment I have to clean the garage." },
+            { word: "Post", noun_ex: "Gary pounded the post into the dirt.", verb_ex: "The teacher will post the grades.", correct_use: "VERB", quiz_sentence: "She decided to [WORD] her vacation photos online." },
+            { word: "String", noun_ex: "The guitar string broke.", verb_ex: "He has to string beads in preschool.", correct_use: "NOUN", quiz_sentence: "You need a piece of [WORD] to tie the package." },
+            { word: "Smell", noun_ex: "Kids sweating have a smell.", verb_ex: "Sue can smell a skunk.", correct_use: "VERB", quiz_sentence: "Did you [WORD] that something is burning in the kitchen?" },
+            { word: "Fire", noun_ex: "We will build a fire and roast marshmallows.", verb_ex: "The boss will fire him.", correct_use: "NOUN", quiz_sentence: "We sat around the cozy [WORD] and told stories." },
+            { word: "Wish", noun_ex: "Make a wish and blow out the candles.", verb_ex: "He will wish for a football.", correct_use: "NOUN", quiz_sentence: "My only [WORD] is to travel the world." },
+            { word: "Fight", noun_ex: "There was a fight in the parking lot.", verb_ex: "He will fight for his life.", correct_use: "VERB", quiz_sentence: "Don't [WORD] with your sister over the remote control." },
+            { word: "Pack", noun_ex: "The wolf pack killed the zebra.", verb_ex: "Jeff has to pack his suitcase.", correct_use: "NOUN", quiz_sentence: "A [WORD] of wild dogs was roaming the hills." },
+            { word: "Love", noun_ex: "My love for you grows everyday.", verb_ex: "Tom and Tam love each other.", correct_use: "VERB", quiz_sentence: "They truly [WORD] spending time together." },
+            { word: "Color", noun_ex: "Green is my favorite color.", verb_ex: "Tony will color in her coloring book.", correct_use: "NOUN", quiz_sentence: "What is your favorite [WORD]?" },
+            { word: "Shape", noun_ex: "A diamond is a shape.", verb_ex: "Try to shape the clay into an animal.", correct_use: "VERB", quiz_sentence: "Use the mold to [WORD] the dough into stars." },
+            { word: "Break", noun_ex: "The employee took a break.", verb_ex: "Dusty will try not to break his new toy.", correct_use: "NOUN", quiz_sentence: "I need a short [WORD] before I can continue working." },
+            { word: "Track", noun_ex: "The train goes on a track.", verb_ex: "The detectives will track the criminal.", correct_use: "VERB", quiz_sentence: "It's difficult to [WORD] the path of the asteroid." },
+            { word: "Farm", noun_ex: "We bought a farm.", verb_ex: "The farmer will farm 150 acres of corn.", correct_use: "NOUN", quiz_sentence: "They decided to buy a [WORD] in the countryside." },
+            { word: "Point", noun_ex: "The scissors have a sharp point.", verb_ex: "It's not polite to point.", correct_use: "VERB", quiz_sentence: "Can you [WORD] to the house on the map?" },
+            { word: "Bend", noun_ex: "We went around a bend in the road.", verb_ex: "Don't bend the card.", correct_use: "NOUN", quiz_sentence: "The car sped around the sharp [WORD] in the road." },
+            { word: "Corner", noun_ex: "The car went around the corner.", verb_ex: "The hyenas will corner the lion.", correct_use: "VERB", quiz_sentence: "The police tried to [WORD] the suspect in the alley." },
+            { word: "Shot", noun_ex: "The shot hurt.", verb_ex: "The hunter shot the deer.", correct_use: "NOUN", quiz_sentence: "The nurse gave me a flu [WORD] this morning." },
+            { word: "Spring", noun_ex: "The flowers bloom in the spring.", verb_ex: "Where did the water spring from?", correct_use: "NOUN", quiz_sentence: "The weather is beautiful in the [WORD]." },
+            { word: "Might", noun_ex: "He has a lot of power and might.", verb_ex: "I might go to the movies.", correct_use: "VERB", quiz_sentence: "I [WORD] be late for the meeting, depending on traffic." },
+            { word: "Police", noun_ex: "The police arrived quickly.", verb_ex: "They will police the borders.", correct_use: "NOUN", quiz_sentence: "The [WORD] are investigating the case." }
+        ];
+
+        let currentQuizIndex = -1;
+        const quizFeedbackEl = document.getElementById('quiz-feedback');
+        const quizSentenceEl = document.getElementById('quiz-sentence');
+        const wordInputEl = document.getElementById('word-input');
+        const btnNoun = document.getElementById('btn-noun');
+        const btnVerb = document.getElementById('btn-verb');
+        const btnShowAnswer = document.getElementById('btn-show-answer'); // New button element
+
+        function flipCard(cardElement) {
+            cardElement.closest('.flip-card').classList.toggle('is-flipped');
+        }
+
+        function renderCards() {
+            const grid = document.getElementById('card-grid');
+            grid.innerHTML = ''; 
+
+            wordData.forEach(item => {
+                const cardContainer = document.createElement('div');
+                cardContainer.className = 'flip-card word-card overflow-hidden';
+                cardContainer.setAttribute('data-word', item.word.toLowerCase());
+
+                cardContainer.innerHTML = `
+                    <div class="flip-card-inner">
+                        <!-- Front Face: Noun -->
+                        <div class="flip-card-front">
+                            <div>
+                                <h3 class="text-3xl font-extrabold text-indigo-400 mb-2">${item.word}</h3>
+                                <span class="text-lg font-semibold text-gray-300">📦 As a Noun</span>
+                            </div>
+                            <div class="text-left mt-4 space-y-2">
+                                <p class="text-lg text-gray-100 italic">Exemplo: "${item.noun_ex}"</p>
+                                <p class="text-sm text-gray-400">Significa: Coisa/Conceito (The thing/concept)</p>
+                            </div>
+                            <button class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 px-4 rounded-full mt-4 transition duration-300 transform hover:scale-105" onclick="flipCard(this)">
+                                🔄 Virar (Verbo)
+                            </button>
+                        </div>
+
+                        <!-- Back Face: Verb -->
+                        <div class="flip-card-back">
+                            <div>
+                                <h3 class="text-3xl font-extrabold text-teal-400 mb-2">${item.word}</h3>
+                                <span class="text-lg font-semibold text-gray-100">🏃‍♂️ As a Verb</span>
+                            </div>
+                            <div class="text-left mt-4 space-y-2">
+                                <p class="text-lg text-gray-100 italic">Exemplo: "${item.verb_ex}"</p>
+                                <p class="text-sm text-gray-400">Significa: Ação (The action)</p>
+                            </div>
+                            <button class="bg-teal-600 hover:bg-teal-500 text-white font-bold py-2 px-4 rounded-full mt-4 transition duration-300 transform hover:scale-105" onclick="flipCard(this)">
+                                ⬅️ Voltar (Substantivo)
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(cardContainer);
+            });
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('search-bar').value.toLowerCase();
+            const allCards = document.querySelectorAll('.word-card');
+
+            allCards.forEach(card => {
+                const word = card.getAttribute('data-word');
+                if (word.includes(query)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function nextQuestion() {
+            // Cycle through questions or reset if all have been seen
+            if (currentQuizIndex === wordData.length - 1) {
+                currentQuizIndex = 0; // Loop back to the first question
+            } else {
+                currentQuizIndex = currentQuizIndex + 1;
+            }
+            const currentItem = wordData[currentQuizIndex];
+            
+            // Re-enable input and buttons, clear feedback
+            wordInputEl.value = '';
+            wordInputEl.disabled = false;
+            btnNoun.disabled = false;
+            btnVerb.disabled = false;
+            btnShowAnswer.disabled = false; // Enable show answer button
+            quizFeedbackEl.innerHTML = '';
+            
+            // Display the new question sentence with the blank placeholder
+            const sentence = currentItem.quiz_sentence.replace('[WORD]', `<span class="text-indigo-400 font-extrabold italic">________</span>`);
+            quizSentenceEl.innerHTML = sentence;
+            wordInputEl.focus(); // Focus on the input for easy typing
+        }
+
+        // Helper function to display the correct answer and details
+        function displayAnswer(correctWord, correctPOS, typedWord = null, isWordCorrect = false, isPOSCorrect = false) {
+            const currentItem = wordData[currentQuizIndex];
+            const correctPOSName = correctPOS === 'NOUN' ? 'Substantivo (Thing) 📦' : 'Verbo (Action) 🏃‍♂️';
+            
+            let feedbackMessage = '';
+            
+            // Initial Assessment
+            if (typedWord && isWordCorrect && isPOSCorrect) {
+                feedbackMessage += `<span class="text-green-400">✅ Resposta Completa Correta!</span>`;
+            } else if (typedWord) {
+                feedbackMessage += `<span class="text-red-400">❌ Resposta Incorreta. Veja a correção abaixo:</span>`;
+            } else {
+                feedbackMessage += `<span class="text-yellow-400">💡 Resposta Revelada!</span>`;
+            }
+
+            // Detailed Breakdown 
+            feedbackMessage += `<div class="mt-4 p-3 border border-gray-600 rounded-lg bg-gray-900 text-left">`;
+            
+            // Word details
+            feedbackMessage += `<p class="font-semibold text-teal-400">A palavra correta é: **${correctWord}**.</p>`;
+            if (typedWord) {
+                 feedbackMessage += `<p class="font-semibold ${isWordCorrect ? 'text-green-300' : 'text-red-300'}">Sua palavra: "${typedWord}".</p>`;
+            }
+            
+            // POS details
+            feedbackMessage += `<p class="mt-2 font-semibold text-teal-400">O uso correto nesta frase é: **${correctPOSName}**.</p>`;
+             if (typedWord) {
+                feedbackMessage += `<p class="font-semibold ${isPOSCorrect ? 'text-green-300' : 'text-red-300'}">Sua escolha: ${typedWord ? (isPOSCorrect ? 'Correta!' : 'Incorreta.') : 'Não Avaliada.'}</p>`;
+            }
+            
+            feedbackMessage += `</div>`;
+
+
+            // Update the display sentence to show the correct word
+            const correctedSentence = currentItem.quiz_sentence.replace('[WORD]', `<span class="text-teal-400 font-extrabold">${correctWord}</span>`);
+            quizSentenceEl.innerHTML = correctedSentence;
+            
+            quizFeedbackEl.innerHTML = feedbackMessage;
+            
+            // Disable interactions after answer is shown
+            btnNoun.disabled = true;
+            btnVerb.disabled = true;
+            wordInputEl.disabled = true;
+            btnShowAnswer.disabled = true;
+        }
+
+        function checkAnswer(userChoice) {
+            if (currentQuizIndex === -1) {
+                 quizFeedbackEl.innerHTML = '<span class="text-yellow-400">🚨 Clique em "Próxima Pergunta" para começar!</span>';
+                 return;
+            }
+
+            const currentItem = wordData[currentQuizIndex];
+            const typedWord = wordInputEl.value.trim();
+            const correctWord = currentItem.word;
+            const correctPOS = currentItem.correct_use;
+
+            if (typedWord === "") {
+                quizFeedbackEl.innerHTML = '<span class="text-red-400">🛑 Por favor, digite a palavra que falta antes de escolher o tipo.</span>';
+                return;
+            }
+
+            const isWordCorrect = typedWord.toLowerCase() === correctWord.toLowerCase();
+            const isPOSCorrect = userChoice === correctPOS;
+
+            // Display the answer based on user input
+            displayAnswer(correctWord, correctPOS, typedWord, isWordCorrect, isPOSCorrect);
+        }
+
+        function showAnswer() {
+            if (currentQuizIndex === -1) {
+                 quizFeedbackEl.innerHTML = '<span class="text-yellow-400">🚨 Clique em "Próxima Pergunta" para começar!</span>';
+                 return;
+            }
+             const currentItem = wordData[currentQuizIndex];
+             // Call the display function without user input (nulls for typedWord, etc.)
+             displayAnswer(currentItem.word, currentItem.correct_use);
+        }
+
+        // --- INITIALIZE THE APP ---
+        document.getElementById('search-bar').addEventListener('keyup', handleSearch);
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCards();
+            // Start the quiz with the first question ready
+            nextQuestion(); 
+        });
+    </script>
+</body>
+</html>
